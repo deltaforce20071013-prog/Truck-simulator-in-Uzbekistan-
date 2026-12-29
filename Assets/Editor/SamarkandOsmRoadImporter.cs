@@ -7,6 +7,7 @@ using System.Xml.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
+using UzbekistanTruckSimulator.Traffic;
 
 namespace UzbekistanTruckSimulator.EditorTools
 {
@@ -147,6 +148,27 @@ namespace UzbekistanTruckSimulator.EditorTools
                     .Select(t => (string)t.Attribute("v"))
                     .FirstOrDefault();
 
+                string oneWay = way.Elements("tag")
+                    .Where(t => (string)t.Attribute("k") == "oneway")
+                    .Select(t => (string)t.Attribute("v"))
+                    .FirstOrDefault() ?? "no";
+
+                if (IsDrivableRoad(highway))
+                {
+                    if (oneWay == "-1")
+                        CreateTrafficRoute(root.transform, points, name, true);
+                    else
+                    {
+                        CreateTrafficRoute(root.transform, points, name, false);
+                        if (oneWay != "yes" && oneWay != "1" && oneWay != "true")
+                        {
+                            var reversePoints = new List<Vector3>(points);
+                            reversePoints.Reverse();
+                            CreateTrafficRoute(root.transform, reversePoints, name + "_Reverse", false);
+                        }
+                    }
+                }
+
                 float width = GetRoadWidth(highway);
                 Mesh mesh = CreateRoadMesh(points, width);
                 if (mesh == null) continue;
@@ -165,6 +187,36 @@ namespace UzbekistanTruckSimulator.EditorTools
 
             Selection.activeGameObject = root;
             return count;
+        }
+
+        private static bool IsDrivableRoad(string highway)
+        {
+            switch (highway)
+            {
+                case "motorway": case "motorway_link": case "trunk": case "trunk_link":
+                case "primary": case "primary_link": case "secondary": case "secondary_link":
+                case "tertiary": case "tertiary_link": case "unclassified": case "residential":
+                case "living_street": case "service": case "road": case "track":
+                    return true;
+                default: return false;
+            }
+        }
+
+        private static void CreateTrafficRoute(Transform parent, List<Vector3> points, string name, bool loop)
+        {
+            if (points == null || points.Count < 2) return;
+            GameObject routeObject = new GameObject("TrafficRoute_" + name);
+            routeObject.transform.SetParent(parent, false);
+            var routePoints = new Transform[points.Count];
+            for (int i = 0; i < points.Count; i++)
+            {
+                GameObject waypoint = new GameObject("Waypoint_" + i);
+                waypoint.transform.SetParent(routeObject.transform, false);
+                waypoint.transform.position = points[i] + Vector3.up * 0.15f;
+                routePoints[i] = waypoint.transform;
+            }
+            OsmTrafficRoute route = routeObject.AddComponent<OsmTrafficRoute>();
+            route.Configure(routePoints, loop);
         }
 
         private static double Parse(XAttribute attribute)
@@ -235,6 +287,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             }
 
             Mesh mesh = new Mesh();
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.name = "OSM_Road_Mesh";
             mesh.vertices = vertices;
             mesh.uv = uv;
