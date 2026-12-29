@@ -53,9 +53,9 @@ namespace UzbekistanTruckSimulator.Vehicle
             connectedTrailer = trailer;
         }
 
-        public void SetGear(int gear)
+        public bool TrySetGear(int gear)
         {
-            if (drivetrain != null) drivetrain.SetGear(gear);
+            return drivetrain != null && drivetrain.TrySetGear(gear, SpeedKph);
         }
 
         public void SetClutch(bool pressed)
