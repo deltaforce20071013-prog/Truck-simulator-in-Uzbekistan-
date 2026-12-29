@@ -121,7 +121,6 @@ namespace UzbekistanTruckSimulator.EditorTools
             SetPrivate(controller, "rearLeft", colliders[2]);
             SetPrivate(controller, "rearRight", colliders[3]);
 
-            truck.AddComponent<TruckDrivetrain>();
             WheelVisualSynchronizer sync = truck.AddComponent<WheelVisualSynchronizer>();
             SetPrivate(sync, "wheelColliders", colliders);
             SetPrivate(sync, "wheelVisuals", visuals);
