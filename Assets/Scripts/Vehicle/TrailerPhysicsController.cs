@@ -76,6 +76,9 @@ namespace UzbekistanTruckSimulator.Vehicle
             hitchJoint.autoConfigureConnectedAnchor = false;
             hitchJoint.anchor = transform.InverseTransformPoint(trailerHitch.position);
             hitchJoint.connectedAnchor = tractorBody.transform.InverseTransformPoint(tractorHitch.position);
+            // Unity truck convention: local Y is up, so angular Y is trailer yaw.
+            hitchJoint.axis = Vector3.right;
+            hitchJoint.secondaryAxis = Vector3.up;
             hitchJoint.xMotion = ConfigurableJointMotion.Locked;
             hitchJoint.yMotion = ConfigurableJointMotion.Locked;
             hitchJoint.zMotion = ConfigurableJointMotion.Locked;
