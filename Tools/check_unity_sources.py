@@ -57,6 +57,8 @@ required_types = {
     "CargoJob",
     "CargoJobManager",
     "CargoDeliveryZone",
+    "TruckFuelSystem",
+    "FuelStationTrigger",
 }
 all_source = "\n".join(path.read_text(encoding="utf-8") for path in FILES)
 for type_name in sorted(required_types):
