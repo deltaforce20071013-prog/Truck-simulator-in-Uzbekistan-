@@ -8,6 +8,7 @@ using UzbekistanTruckSimulator.UI;
 using UzbekistanTruckSimulator.Vehicle;
 using UzbekistanTruckSimulator.Traffic;
 using UzbekistanTruckSimulator.World;
+using UzbekistanTruckSimulator.Mirrors;
 
 namespace UzbekistanTruckSimulator.EditorTools
 {
@@ -161,6 +162,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             SetPrivate(coupling, "tractorBody", body);
             SetPrivate(coupling, "tractorController", controller);
             SetPrivate(coupling, "tractorHitchPoint", hitch.transform);
+            truck.AddComponent<TruckMirrorAutoSetup>();
         }
 
         private static void CreateTrailer()
@@ -217,9 +219,9 @@ namespace UzbekistanTruckSimulator.EditorTools
             camera.tag = "MainCamera";
             camera.fieldOfView = 65f;
             cameraObject.AddComponent<AudioListener>();
-            TruckFollowCamera follow = cameraObject.AddComponent<TruckFollowCamera>();
+            TruckOrbitCameraController orbit = cameraObject.AddComponent<TruckOrbitCameraController>();
             GameObject truck = GameObject.Find("PrototypeTruck");
-            SetPrivate(follow, "target", truck.transform);
+            SetPrivate(orbit, "target", truck.transform);
             cameraObject.transform.position = new Vector3(0f, 5f, -25f);
         }
 
@@ -233,6 +235,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             SetPrivate(hud, "input", input);
             SetPrivate(hud, "coupling", coupling);
             SetPrivate(hud, "fuelSystem", truck.GetComponent<TruckFuelSystem>());
+            SetPrivate(hud, "cameraController", Camera.main.GetComponent<TruckOrbitCameraController>());
         }
 
         private static void CreateTrafficSpawner()
