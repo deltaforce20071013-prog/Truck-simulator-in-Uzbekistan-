@@ -1,0 +1,20 @@
+{
+  "name": "Samarkand Test Area",
+  "source": "OpenStreetMap",
+  "osm_relation": 15589846,
+  "origin": {
+    "latitude": 39.65500,
+    "longitude": 66.97570
+  },
+  "bounds": {
+    "south": 39.63700,
+    "west": 66.94500,
+    "north": 39.67300,
+    "east": 67.00500
+  },
+  "scale": "1 Unity unit = 1 metre",
+  "coordinate_projection": "Local equirectangular approximation centred on origin",
+  "status": "Road-import prototype area; not the complete Samarqand administrative boundary",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "Open Database License (ODbL)"
+}
