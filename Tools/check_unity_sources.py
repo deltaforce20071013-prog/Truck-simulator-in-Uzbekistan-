@@ -46,6 +46,9 @@ required_types = {
     "TruckMirrorCameraRig",
     "TruckHudHoldButton",
     "MobileTruckHud",
+    "TruckPrototypeSceneBuilder",
+    "TruckFollowCamera",
+    "WheelVisualSynchronizer",
 }
 all_source = "\n".join(path.read_text(encoding="utf-8") for path in FILES)
 for type_name in sorted(required_types):
