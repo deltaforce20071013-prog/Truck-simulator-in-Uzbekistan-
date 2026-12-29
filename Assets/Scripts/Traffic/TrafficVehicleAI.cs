@@ -26,6 +26,7 @@ namespace UzbekistanTruckSimulator.Traffic
         [SerializeField, Min(0.1f)] private float detectionRadius = 0.8f;
         [SerializeField] private LayerMask obstacleMask = ~0;
         [SerializeField, Min(0f)] private float signalStopDistance = 12f;
+        [SerializeField, Min(1f)] private float yellowCautionSpeedKph = 12f;
 
         private Rigidbody body;
         private int waypointIndex;
@@ -93,7 +94,7 @@ namespace UzbekistanTruckSimulator.Traffic
                     desiredSpeed = 0f;
                 else if (signalState == TrafficSignalController.SignalState.Yellow)
                     desiredSpeed = Mathf.Min(desiredSpeed,
-                        12f / 3.6f);
+                        GetSignalCautionSpeed(signalRange));
             }
 
             ApplySpeed(desiredSpeed);
@@ -146,6 +147,13 @@ namespace UzbekistanTruckSimulator.Traffic
             state = TrafficSignalController.SignalState.Green;
             hitDistance = signalStopDistance;
             return false;
+        }
+
+        private float GetSignalCautionSpeed(float distance)
+        {
+            float approachFactor = Mathf.Clamp01(distance / signalStopDistance);
+            float speedKph = Mathf.Lerp(yellowCautionSpeedKph * 0.5f, yellowCautionSpeedKph, approachFactor);
+            return speedKph / 3.6f;
         }
 
         private void AdvanceWaypoint()
