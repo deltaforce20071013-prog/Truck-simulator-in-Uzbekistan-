@@ -124,6 +124,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             roadMaterial.color = new Color(0.16f, 0.17f, 0.18f);
 
             int count = 0;
+            var trafficRoutes = new List<OsmTrafficRoute>();
             foreach (XElement way in document.Root.Elements("way"))
             {
                 XElement highwayTag = way.Elements("tag").FirstOrDefault(t => (string)t.Attribute("k") == "highway");
@@ -159,16 +160,16 @@ namespace UzbekistanTruckSimulator.EditorTools
                     {
                         var reverseOneWayPoints = new List<Vector3>(points);
                         reverseOneWayPoints.Reverse();
-                        CreateTrafficRoute(root.transform, reverseOneWayPoints, name, false);
+                        trafficRoutes.Add(CreateTrafficRoute(root.transform, reverseOneWayPoints, name, false));
                     }
                     else
                     {
-                        CreateTrafficRoute(root.transform, points, name, false);
+                        trafficRoutes.Add(CreateTrafficRoute(root.transform, points, name, false));
                         if (oneWay != "yes" && oneWay != "1" && oneWay != "true")
                         {
                             var reversePoints = new List<Vector3>(points);
                             reversePoints.Reverse();
-                            CreateTrafficRoute(root.transform, reversePoints, name + "_Reverse", false);
+                            trafficRoutes.Add(CreateTrafficRoute(root.transform, reversePoints, name + "_Reverse", false));
                         }
                     }
                 }
@@ -189,6 +190,7 @@ namespace UzbekistanTruckSimulator.EditorTools
                 count++;
             }
 
+            ConnectTrafficRoutes(trafficRoutes, 7.5f);
             Selection.activeGameObject = root;
             return count;
         }
@@ -206,9 +208,9 @@ namespace UzbekistanTruckSimulator.EditorTools
             }
         }
 
-        private static void CreateTrafficRoute(Transform parent, List<Vector3> points, string name, bool loop)
+        private static OsmTrafficRoute CreateTrafficRoute(Transform parent, List<Vector3> points, string name, bool loop)
         {
-            if (points == null || points.Count < 2) return;
+            if (points == null || points.Count < 2) return null;
             GameObject routeObject = new GameObject("TrafficRoute_" + name);
             routeObject.transform.SetParent(parent, false);
             var routePoints = new Transform[points.Count];
@@ -221,6 +223,34 @@ namespace UzbekistanTruckSimulator.EditorTools
             }
             OsmTrafficRoute route = routeObject.AddComponent<OsmTrafficRoute>();
             route.Configure(routePoints, loop);
+            return route;
+        }
+
+        private static void ConnectTrafficRoutes(List<OsmTrafficRoute> routes, float connectionDistance)
+        {
+            float maxDistanceSquared = connectionDistance * connectionDistance;
+            for (int i = 0; i < routes.Count; i++)
+            {
+                OsmTrafficRoute source = routes[i];
+                if (source == null || source.Waypoints == null || source.Waypoints.Length < 2)
+                    continue;
+
+                Vector3 endpoint = source.Waypoints[source.Waypoints.Length - 1].position;
+                var connected = new List<OsmTrafficRoute>();
+                for (int j = 0; j < routes.Count; j++)
+                {
+                    if (i == j) continue;
+                    OsmTrafficRoute candidate = routes[j];
+                    if (candidate == null || candidate.Waypoints == null || candidate.Waypoints.Length < 2)
+                        continue;
+
+                    Vector3 startpoint = candidate.Waypoints[0].position;
+                    if ((endpoint - startpoint).sqrMagnitude <= maxDistanceSquared)
+                        connected.Add(candidate);
+                }
+
+                source.SetNextRoutes(connected.ToArray());
+            }
         }
 
         private static double Parse(XAttribute attribute)
