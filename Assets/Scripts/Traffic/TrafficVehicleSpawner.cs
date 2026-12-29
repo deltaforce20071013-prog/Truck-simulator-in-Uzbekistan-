@@ -7,6 +7,8 @@ namespace UzbekistanTruckSimulator.Traffic
     {
         [SerializeField] private TrafficVehicleAI vehiclePrefab;
         [SerializeField] private Transform[] spawnPoints;
+        [SerializeField] private OsmTrafficRoute[] importedRoutes;
+        [SerializeField] private bool preferImportedRoutes = true;
         [SerializeField, Min(1)] private int maximumVehicles = 12;
         [SerializeField, Min(0.5f)] private float spawnIntervalSeconds = 5f;
         [SerializeField, Min(1f)] private float clearRadius = 12f;
@@ -23,16 +25,24 @@ namespace UzbekistanTruckSimulator.Traffic
 
         private void Update()
         {
-            if (vehiclePrefab == null || spawnPoints == null || spawnPoints.Length == 0)
+            bool hasRoutes = preferImportedRoutes && importedRoutes != null && importedRoutes.Length > 0;
+            if (vehiclePrefab == null ||
+                (!hasRoutes && (spawnPoints == null || spawnPoints.Length == 0)))
                 return;
             if (Time.time < nextSpawnTime) return;
 
             nextSpawnTime = Time.time + spawnIntervalSeconds;
             if (FindObjectsOfType<TrafficVehicleAI>().Length >= maximumVehicles) return;
 
-            for (int attempt = 0; attempt < spawnPoints.Length; attempt++)
+            int pointCount = hasRoutes ? importedRoutes.Length : spawnPoints.Length;
+            for (int attempt = 0; attempt < pointCount; attempt++)
             {
-                Transform point = spawnPoints[nextSpawnPoint % spawnPoints.Length];
+                OsmTrafficRoute route = hasRoutes
+                    ? importedRoutes[nextSpawnPoint % importedRoutes.Length]
+                    : null;
+                Transform point = hasRoutes
+                    ? (route != null && route.Waypoints.Length > 1 ? route.Waypoints[0] : null)
+                    : spawnPoints[nextSpawnPoint % spawnPoints.Length];
                 nextSpawnPoint++;
                 if (point == null) continue;
 
@@ -49,7 +59,9 @@ namespace UzbekistanTruckSimulator.Traffic
                 }
 
                 if (blocked) continue;
-                Instantiate(vehiclePrefab, point.position, point.rotation);
+                TrafficVehicleAI vehicle = Instantiate(vehiclePrefab, point.position, point.rotation);
+                if (route != null)
+                    vehicle.SetRoute(route.Waypoints, route.Loop);
                 break;
             }
         }
