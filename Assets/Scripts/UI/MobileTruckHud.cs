@@ -14,6 +14,7 @@ namespace UzbekistanTruckSimulator.UI
     {
         [SerializeField] private MobileTruckInput input;
         [SerializeField] private TrailerCouplingController coupling;
+        [SerializeField] private TruckFuelSystem fuelSystem;
         [SerializeField] private bool createEventSystemIfMissing = true;
         [SerializeField] private int canvasSortOrder = 20;
 
@@ -28,6 +29,7 @@ namespace UzbekistanTruckSimulator.UI
         {
             if (input == null) input = FindObjectOfType<MobileTruckInput>();
             if (coupling == null) coupling = FindObjectOfType<TrailerCouplingController>();
+            if (fuelSystem == null) fuelSystem = FindObjectOfType<TruckFuelSystem>();
             EnsureEventSystem();
             BuildHud();
         }
@@ -101,6 +103,8 @@ namespace UzbekistanTruckSimulator.UI
 
             CreateAction(canvas.transform, "TRAILER", new Vector2(0.89f, 0.83f),
                 () => { if (coupling != null) coupling.ToggleCoupling(); });
+            CreateAction(canvas.transform, "REFUEL", new Vector2(0.76f, 0.83f),
+                () => { if (fuelSystem != null) fuelSystem.RefuelAtStation(); });
         }
 
         private void CreateHold(Transform parent, string label,
