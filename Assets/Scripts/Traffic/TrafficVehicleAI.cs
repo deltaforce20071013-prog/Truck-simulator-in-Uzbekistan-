@@ -35,6 +35,15 @@ namespace UzbekistanTruckSimulator.Traffic
 
         public float SpeedKph => currentSpeed * 3.6f;
 
+        public void SetRoute(Transform[] route, bool loop)
+        {
+            waypoints = route;
+            loopRoute = loop;
+            waypointIndex = 0;
+            routeFinished = route == null || route.Length < 2;
+            currentSpeed = 0f;
+        }
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
