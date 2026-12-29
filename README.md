@@ -28,3 +28,8 @@ A complete 1:1 national map and an ETS2-scale vehicle catalogue are long-term pr
 
 ## Data and licensing
 OpenStreetMap data is © OpenStreetMap contributors and is available under the ODbL. Truck models, logos, sounds and other third-party assets must be used only under licenses that permit the intended use. This project is not affiliated with SCS Software or any truck manufacturer.
+
+
+## Samarkand map prototype
+The first OpenStreetMap road importer is available at `Assets/Editor/SamarkandOsmRoadImporter.cs`.
+See [Docs/OSM_IMPORT_GUIDE.md](Docs/OSM_IMPORT_GUIDE.md) for setup and import steps. The importer currently builds a 4 x 4 km road-mesh prototype; it does not yet include terrain, buildings, traffic or a playable truck scene.
