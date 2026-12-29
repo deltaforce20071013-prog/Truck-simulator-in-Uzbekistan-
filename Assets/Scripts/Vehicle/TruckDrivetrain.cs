@@ -30,10 +30,17 @@ namespace UzbekistanTruckSimulator.Vehicle
         public float EngineRpm => engineRpm;
         public bool ClutchPressed => clutchPressed;
 
-        public void SetGear(int gear)
+        /// <summary>
+        /// Applies a manual shift only when the clutch is depressed. Reverse is
+        /// blocked until the truck is nearly stopped to prevent accidental shifts.
+        /// </summary>
+        public bool TrySetGear(int gear, float speedKph)
         {
             int highest = forwardRatios == null ? 0 : forwardRatios.Length;
-            selectedGear = Mathf.Clamp(gear, -1, highest);
+            if (gear < -1 || gear > highest || !clutchPressed) return false;
+            if (gear == -1 && Mathf.Abs(speedKph) > 2.5f) return false;
+            selectedGear = gear;
+            return true;
         }
 
         public void SetClutch(bool pressed)
