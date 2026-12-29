@@ -43,7 +43,7 @@ namespace UzbekistanTruckSimulator.Traffic
                     ? importedRoutes[nextSpawnPoint % importedRoutes.Length]
                     : null;
                 Transform point = hasRoutes
-                    ? (route != null && route.Waypoints.Length > 1 ? route.Waypoints[0] : null)
+                    ? (route != null && route.Waypoints != null && route.Waypoints.Length > 1 ? route.Waypoints[0] : null)
                     : spawnPoints[nextSpawnPoint % spawnPoints.Length];
                 nextSpawnPoint++;
                 if (point == null) continue;
@@ -63,7 +63,7 @@ namespace UzbekistanTruckSimulator.Traffic
                 if (blocked) continue;
                 TrafficVehicleAI vehicle = Instantiate(vehiclePrefab, point.position, point.rotation);
                 if (route != null)
-                    vehicle.SetRoute(route.Waypoints, route.Loop);
+                    vehicle.SetRoute(route);
                 break;
             }
         }
