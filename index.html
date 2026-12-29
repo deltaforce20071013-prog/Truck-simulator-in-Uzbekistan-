@@ -5,7 +5,7 @@
 <title>Truck Simulator Uzbekistan | Web Preview</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas#view{width:100%;height:100%;display:block}
+#game{position:fixed;inset:0}canvas#view{width:100%;height:100%;display:block;touch-action:none}
 #top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
 .panel{background:#101820d9;border:1px solid #ffffff30;border-radius:10px;padding:8px 11px;backdrop-filter:blur(6px);font-size:12px}
 #speed{font-size:27px;font-weight:800;line-height:1.1}#gear{font-size:20px;font-weight:bold;color:#ffd45a}
@@ -85,6 +85,9 @@ box(cab,.18,.5,.16,mat(0x252a2d),-1.08,2.7,-2.72);box(cab,.18,.5,.16,mat(0x252a2
 box(cab,2.45,.2,.28,mat(0xb7bdc0),0,1.32,-2.7);
 box(cab,.42,.25,.12,mat(0xffe9b5),-.86,1.65,-2.73);box(cab,.42,.25,.12,mat(0xffe9b5),.86,1.65,-2.73);
 box(cab,.12,1.35,.12,dark,-1.38,2.25,-1.9);box(cab,.12,1.35,.12,dark,1.38,2.25,-1.9);
+// Truck-mounted mirror housings: two side mirrors and two lower cab mirrors.
+for(const side of [-1,1]){box(cab,.12,.12,.75,dark,side*1.48,2.62,-2.12);box(cab,.18,.62,.16,dark,side*1.78,2.68,-2.48);box(cab,.48,.38,.18,dark,side*1.83,2.95,-2.48);box(cab,.39,.29,.035,glass,side*1.83,2.95,-2.585)}
+for(const side of [-1,1]){box(cab,.42,.28,.12,dark,side*.72,1.98,-2.68);box(cab,.34,.2,.025,glass,side*.72,1.98,-2.75)}
 const wheels=[];
 function wheel(parent,x,y,z,r=.57){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.38,16),mat(0x17191b));mesh.rotation.z=Math.PI/2;mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.42,.4,12),mat(0x9aa2a5));hub.rotation.z=Math.PI/2;hub.position.copy(mesh.position);parent.add(hub);wheels.push(mesh)}
 for(const z of [-2.1,1.55,2.35])for(const x of [-1.35,1.35])wheel(truck,x,.58,z);
@@ -97,6 +100,11 @@ const traffic=[];
 function makeCar(x,z,color){const g=new THREE.Group();scene.add(g);box(g,1.8,.65,3.4,mat(color),0,.8,0);box(g,1.55,.7,1.5,glass,0,1.35,-.2);for(const zz of [-1,1])for(const xx of [-.95,.95])wheel(g,xx,.42,zz,.35);g.position.set(x,0,z);traffic.push({g,z,speed:8+Math.random()*7});}
 for(let i=0;i<9;i++)makeCar(i%2?3.4:-3.4,-90+i*27,[0x497b9b,0x9a493c,0xd6d5cc,0x435a4d][i%4]);
 const input={gas:false,brake:false,left:false,right:false,clutch:false};let speed=0,gear='N',steer=0,fuel=100,handbrake=true,third=true,clock=new THREE.Clock(),started=false;
+// Free-look orbit in both FPP and TPP. Drag anywhere on the 3D view to look around.
+let lookYaw=0,lookPitch=0,dragging=false,lastPointerX=0,lastPointerY=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;lastPointerY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;lookYaw-=dx*.006;lookPitch=THREE.MathUtils.clamp(lookPitch-dy*.005,-1.15,1.05)});
+const stopLook=()=>{dragging=false};canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);
 const speedEl=document.querySelector('#speed'),gearEl=document.querySelector('#gear'),fuelEl=document.querySelector('#fuel'),statusEl=document.querySelector('#status');
 function setGear(g){if(Math.abs(speed)>2&&!input.clutch){statusEl.innerHTML='GEARBOX: CLUTCH BOSILMAGAN';return}gear=g;gearEl.textContent=g;document.querySelectorAll('[data-gear]').forEach(b=>b.classList.toggle('active',b.dataset.gear===g));handbrake=false}
 document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold;const on=e=>{e.preventDefault();input[k]=true;b.classList.add('active')};const off=e=>{e.preventDefault();input[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
@@ -115,7 +123,9 @@ const turn=(input.right?1:0)-(input.left?1:0);steer=THREE.MathUtils.lerp(steer,t
 wheels.forEach(w=>{w.rotation.x+=speed*dt*.22});
 traffic.forEach(t=>{t.g.position.z-=t.speed*dt*.45;if(t.g.position.z<truck.position.z-130)t.g.position.z=truck.position.z+170+Math.random()*100});
 if(trailerAttached){trailer.position.x=THREE.MathUtils.lerp(trailer.position.x,0,dt*5);trailer.position.z=THREE.MathUtils.lerp(trailer.position.z,5.7,dt*5);trailer.rotation.y=THREE.MathUtils.lerp(trailer.rotation.y,0,dt*2)}
-if(third){const offset=new THREE.Vector3(0,6,13).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);camera.position.lerp(new THREE.Vector3(truck.position.x+offset.x,truck.position.y+offset.y,truck.position.z+offset.z),dt*4);camera.lookAt(truck.position.x,1.7,truck.position.z-2)}else{const p=new THREE.Vector3(0,2.85,-1.8).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);camera.position.set(truck.position.x+p.x,truck.position.y+p.y,truck.position.z+p.z);camera.rotation.set(0,truck.rotation.y,0)}
+const orbitYaw=truck.rotation.y+lookYaw;
+if(third){const horizontal=13*Math.cos(lookPitch),offset=new THREE.Vector3(Math.sin(orbitYaw)*horizontal,6+13*Math.sin(lookPitch),Math.cos(orbitYaw)*horizontal);const desired=new THREE.Vector3(truck.position.x+offset.x,truck.position.y+offset.y,truck.position.z+offset.z);camera.position.lerp(desired,dt*7);camera.lookAt(truck.position.x,1.7,truck.position.z-1.5)}
+else{const p=new THREE.Vector3(0,2.75,-2.28).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);camera.position.set(truck.position.x+p.x,truck.position.y+p.y,truck.position.z+p.z);const dir=new THREE.Vector3(Math.sin(orbitYaw)*Math.cos(lookPitch),Math.sin(lookPitch),-Math.cos(orbitYaw)*Math.cos(lookPitch));camera.lookAt(camera.position.clone().add(dir))}
 speedEl.innerHTML=Math.round(Math.abs(speed))+' <span style="font-size:12px">km/h</span>';statusEl.innerHTML='MOTOR: '+(fuel>0?'READY':'FUEL EMPTY')+'<br>HANDBRAKE: '+(handbrake?'ON':'OFF');
 drawMirror('mrear','rear');drawMirror('mleft','left');drawMirror('mright','right');drawMirror('mfront','front');renderer.render(scene,camera)}
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
