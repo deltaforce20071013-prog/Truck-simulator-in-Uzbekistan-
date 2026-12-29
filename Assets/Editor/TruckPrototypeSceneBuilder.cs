@@ -115,7 +115,8 @@ namespace UzbekistanTruckSimulator.EditorTools
                 visuals[i] = visual.transform;
             }
 
-            truck.AddComponent<TruckDrivetrain>();\n            TruckVehicleController controller = truck.AddComponent<TruckVehicleController>();
+            truck.AddComponent<TruckDrivetrain>();
+            TruckVehicleController controller = truck.AddComponent<TruckVehicleController>();
             SetPrivate(controller, "frontLeft", colliders[0]);
             SetPrivate(controller, "frontRight", colliders[1]);
             SetPrivate(controller, "rearLeft", colliders[2]);
