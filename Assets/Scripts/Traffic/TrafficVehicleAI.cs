@@ -32,15 +32,33 @@ namespace UzbekistanTruckSimulator.Traffic
         private int waypointIndex;
         private float currentSpeed;
         private bool routeFinished;
+        private OsmTrafficRoute activeRoute;
 
         public float SpeedKph => currentSpeed * 3.6f;
 
         public void SetRoute(Transform[] route, bool loop)
         {
+            activeRoute = null;
             waypoints = route;
             loopRoute = loop;
             waypointIndex = 0;
             routeFinished = route == null || route.Length < 2;
+            currentSpeed = 0f;
+        }
+
+        public void SetRoute(OsmTrafficRoute route)
+        {
+            activeRoute = route;
+            if (route == null)
+            {
+                SetRoute((Transform[])null, false);
+                return;
+            }
+
+            waypoints = route.Waypoints;
+            loopRoute = route.Loop;
+            waypointIndex = 0;
+            routeFinished = waypoints == null || waypoints.Length < 2;
             currentSpeed = 0f;
         }
 
@@ -72,7 +90,7 @@ namespace UzbekistanTruckSimulator.Traffic
             if (distance <= waypointRadius)
             {
                 AdvanceWaypoint();
-                if (routeFinished) return;
+                if (routeFinished && !TryAdvanceConnectedRoute()) return;
                 target = waypoints[waypointIndex];
                 if (target == null) return;
                 toTarget = target.position - transform.position;
@@ -163,6 +181,25 @@ namespace UzbekistanTruckSimulator.Traffic
             float approachFactor = Mathf.Clamp01(distance / signalStopDistance);
             float speedKph = Mathf.Lerp(yellowCautionSpeedKph * 0.5f, yellowCautionSpeedKph, approachFactor);
             return speedKph / 3.6f;
+        }
+
+        private bool TryAdvanceConnectedRoute()
+        {
+            if (activeRoute == null || activeRoute.NextRoutes == null ||
+                activeRoute.NextRoutes.Length == 0)
+                return false;
+
+            OsmTrafficRoute[] choices = activeRoute.NextRoutes;
+            OsmTrafficRoute next = choices[Random.Range(0, choices.Length)];
+            if (next == null || next.Waypoints == null || next.Waypoints.Length < 2)
+                return false;
+
+            activeRoute = next;
+            waypoints = next.Waypoints;
+            loopRoute = next.Loop;
+            waypointIndex = 1;
+            routeFinished = false;
+            return true;
         }
 
         private void AdvanceWaypoint()
