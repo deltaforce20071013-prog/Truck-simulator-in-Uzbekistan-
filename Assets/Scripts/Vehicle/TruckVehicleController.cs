@@ -47,7 +47,7 @@ namespace UzbekistanTruckSimulator.Vehicle
             parkingBrake = handbrake;
         }
 
-        public void SetGear(int gear)
+        public void SetConnectedTrailer(TrailerPhysicsController trailer)\n        {\n            connectedTrailer = trailer;\n        }\n\n        public void SetGear(int gear)
         {
             if (drivetrain != null) drivetrain.SetGear(gear);
         }
