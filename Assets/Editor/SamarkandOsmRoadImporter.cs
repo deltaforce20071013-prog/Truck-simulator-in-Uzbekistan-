@@ -156,7 +156,11 @@ namespace UzbekistanTruckSimulator.EditorTools
                 if (IsDrivableRoad(highway))
                 {
                     if (oneWay == "-1")
-                        CreateTrafficRoute(root.transform, points, name, true);
+                    {
+                        var reverseOneWayPoints = new List<Vector3>(points);
+                        reverseOneWayPoints.Reverse();
+                        CreateTrafficRoute(root.transform, reverseOneWayPoints, name, false);
+                    }
                     else
                     {
                         CreateTrafficRoute(root.transform, points, name, false);
