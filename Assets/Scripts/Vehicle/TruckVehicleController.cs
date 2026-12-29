@@ -11,6 +11,7 @@ namespace UzbekistanTruckSimulator.Vehicle
         [SerializeField] private WheelCollider frontRight;
         [SerializeField] private WheelCollider rearLeft;
         [SerializeField] private WheelCollider rearRight;
+        [SerializeField] private TrailerPhysicsController connectedTrailer;
 
         [Header("Vehicle tuning")]
         [SerializeField, Min(100f)] private float maxBrakeTorque = 6000f;
@@ -74,6 +75,8 @@ namespace UzbekistanTruckSimulator.Vehicle
 
             rearLeft.motorTorque = wheelTorque;
             rearRight.motorTorque = wheelTorque;
+
+            if (connectedTrailer != null) connectedTrailer.SetBrakeInput(brakeInput, parkingBrake);
 
             float brake = brakeInput * maxBrakeTorque;
             float totalBrake = parkingBrake ? maxBrakeTorque : brake;
