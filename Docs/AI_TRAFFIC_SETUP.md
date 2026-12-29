@@ -4,7 +4,8 @@
 
 - `TrafficVehicleAI`: attach to a traffic-car prefab with a Rigidbody and solid collider.
 - `TrafficVehicleSpawner`: attach to a scene manager and assign the prefab plus spawn transforms.
-- `TrafficSignalController`: attach to a traffic-light object with a collider placed across the approaching lane; set its state from a future signal-cycle controller.
+- `TrafficSignalController`: attach to a traffic-light object with a collider placed across the approaching lane.
+- `TrafficSignalCycleController`: add to the same signal object to cycle green, yellow and red automatically. Adjust phase durations in the Inspector.
 
 ## Route setup
 
@@ -16,6 +17,6 @@
 
 ## Prototype behaviour and limits
 
-Vehicles follow one fixed route, slow near waypoints, brake for detected obstacles, and stop for a red signal collider in front of them. Yellow signals impose a lower caution speed only after a later signal-cycle integration; this initial AI currently only enforces red stops. Spawning is capped and checks nearby AI vehicles before creating another one.
+Vehicles follow one fixed route, slow near waypoints, brake for detected obstacles, stop for a red signal collider, and reduce speed when approaching a yellow signal. The signal cycle is independent per signal object; coordinated multi-direction intersection phases are not implemented. Spawning is capped and checks nearby AI vehicles before creating another one.
 
 This is a first traffic prototype, not a full traffic simulation. It has no lane changing, intersections/right-of-way logic, pedestrian awareness, traffic density adaptation, vehicle pooling, damage, or route finding. Layer masks, colliders, Rigidbody mass/drag, routes, and performance must be tuned and tested in Unity Play Mode and on Android.
