@@ -40,6 +40,7 @@ namespace UzbekistanTruckSimulator.Traffic
         public void SetRoute(Transform[] route, bool loop)
         {
             activeRoute = null;
+            previousRoute = null;
             waypoints = route;
             loopRoute = loop;
             waypointIndex = 0;
