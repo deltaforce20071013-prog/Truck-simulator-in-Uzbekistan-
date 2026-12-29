@@ -10,7 +10,7 @@ This repository is being developed in GitHub first. Unity Editor execution and A
 - Wheel visual synchronization and a smooth third-person follow camera.
 - Trailer payload, articulated fifth-wheel joint, coupling interaction and trailer brake forwarding.
 - Independent mirror camera rig for rear, side, front-down and right-down mirror channels.
-- Waypoint-based AI traffic vehicles, configurable signal states, obstacle detection, and a capped traffic spawner (scene routes and prefabs still need setup).
+- Waypoint-based AI traffic vehicles, obstacle detection, yellow-light caution, red-light stopping, configurable signal states and automatic individual signal cycling, plus a capped traffic spawner (scene routes, prefabs and coordinated intersection phases still need setup).
 - Samarkand OpenStreetMap road importer and test-area configuration.
 - Unity Editor menu tool that generates a primitive driving test scene with a blockout truck, trailer, road, camera and touch HUD.
 
