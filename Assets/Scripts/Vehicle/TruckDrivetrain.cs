@@ -24,11 +24,20 @@ namespace UzbekistanTruckSimulator.Vehicle
 
         private int selectedGear = 1;
         private bool clutchPressed;
+        private bool fuelAvailable = true;
+        private float throttleDemand;
+
         private float engineRpm = 600f;
 
         public int SelectedGear => selectedGear; // -1 reverse, 0 neutral, 1+ forward
         public float EngineRpm => engineRpm;
         public bool ClutchPressed => clutchPressed;
+        public float ThrottleDemand => throttleDemand;
+
+        public void SetFuelAvailable(bool available)
+        {
+            fuelAvailable = available;
+        }
 
         /// <summary>
         /// Applies a manual shift only when the clutch is depressed. Reverse is
@@ -52,6 +61,12 @@ namespace UzbekistanTruckSimulator.Vehicle
         public float CalculateAxleTorque(float throttle, float averageWheelRpm)
         {
             throttle = Mathf.Clamp01(throttle);
+            throttleDemand = throttle;
+            if (!fuelAvailable)
+            {
+                engineRpm = Mathf.MoveTowards(engineRpm, 0f, 900f * Time.deltaTime);
+                return 0f;
+            }
             float ratio = GetSelectedRatio();
 
             if (selectedGear == 0 || clutchPressed || Mathf.Abs(ratio) < 0.001f)
