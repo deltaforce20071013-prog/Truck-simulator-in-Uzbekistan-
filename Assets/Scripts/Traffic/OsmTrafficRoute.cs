@@ -7,16 +7,19 @@ namespace UzbekistanTruckSimulator.Traffic
     {
         [SerializeField] private Transform[] waypoints;
         [SerializeField] private bool loop;
+        [SerializeField] private string roadSegmentId;
         [SerializeField] private OsmTrafficRoute[] nextRoutes;
 
         public Transform[] Waypoints => waypoints;
         public bool Loop => loop;
+        public string RoadSegmentId => roadSegmentId;
         public OsmTrafficRoute[] NextRoutes => nextRoutes;
 
-        public void Configure(Transform[] points, bool shouldLoop)
+        public void Configure(Transform[] points, bool shouldLoop, string segmentId)
         {
             waypoints = points;
             loop = shouldLoop;
+            roadSegmentId = segmentId;
         }
 
         public void SetNextRoutes(OsmTrafficRoute[] routes)
