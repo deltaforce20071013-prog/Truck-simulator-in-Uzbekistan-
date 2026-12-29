@@ -5,7 +5,7 @@ This repository is being developed in GitHub first. Unity Editor execution and A
 ## Present in source control
 
 - Unity 2022.3.62f1 project metadata and UGUI package manifest.
-- Early wheel-collider truck controller and diesel drivetrain prototype.
+- Early wheel-collider truck controller and diesel drivetrain prototype, including clutch-gated manual gear selection and a low-speed reverse interlock.
 - Runtime-generated touch HUD with steering, throttle, service brake, clutch, parking brake, gear selection and trailer coupling controls.
 - Wheel visual synchronization and a smooth third-person follow camera.
 - Trailer payload, articulated fifth-wheel joint, coupling interaction and trailer brake forwarding.
