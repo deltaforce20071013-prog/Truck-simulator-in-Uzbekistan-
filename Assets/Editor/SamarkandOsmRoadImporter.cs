@@ -149,6 +149,7 @@ namespace UzbekistanTruckSimulator.EditorTools
                     .Select(t => (string)t.Attribute("v"))
                     .FirstOrDefault();
 
+                string osmWayId = (string)way.Attribute("id") ?? count.ToString(CultureInfo.InvariantCulture);
                 string oneWay = way.Elements("tag")
                     .Where(t => (string)t.Attribute("k") == "oneway")
                     .Select(t => (string)t.Attribute("v"))
@@ -160,16 +161,16 @@ namespace UzbekistanTruckSimulator.EditorTools
                     {
                         var reverseOneWayPoints = new List<Vector3>(points);
                         reverseOneWayPoints.Reverse();
-                        trafficRoutes.Add(CreateTrafficRoute(root.transform, reverseOneWayPoints, name, false));
+                        trafficRoutes.Add(CreateTrafficRoute(root.transform, reverseOneWayPoints, name, false, osmWayId));
                     }
                     else
                     {
-                        trafficRoutes.Add(CreateTrafficRoute(root.transform, points, name, false));
+                        trafficRoutes.Add(CreateTrafficRoute(root.transform, points, name, false, osmWayId));
                         if (oneWay != "yes" && oneWay != "1" && oneWay != "true")
                         {
                             var reversePoints = new List<Vector3>(points);
                             reversePoints.Reverse();
-                            trafficRoutes.Add(CreateTrafficRoute(root.transform, reversePoints, name + "_Reverse", false));
+                            trafficRoutes.Add(CreateTrafficRoute(root.transform, reversePoints, name + "_Reverse", false, osmWayId));
                         }
                     }
                 }
@@ -190,7 +191,7 @@ namespace UzbekistanTruckSimulator.EditorTools
                 count++;
             }
 
-            ConnectTrafficRoutes(trafficRoutes, 7.5f);
+            ConnectTrafficRoutes(trafficRoutes, 3f);
             Selection.activeGameObject = root;
             return count;
         }
@@ -208,7 +209,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             }
         }
 
-        private static OsmTrafficRoute CreateTrafficRoute(Transform parent, List<Vector3> points, string name, bool loop)
+        private static OsmTrafficRoute CreateTrafficRoute(Transform parent, List<Vector3> points, string name, bool loop, string roadSegmentId)
         {
             if (points == null || points.Count < 2) return null;
             GameObject routeObject = new GameObject("TrafficRoute_" + name);
@@ -222,7 +223,7 @@ namespace UzbekistanTruckSimulator.EditorTools
                 routePoints[i] = waypoint.transform;
             }
             OsmTrafficRoute route = routeObject.AddComponent<OsmTrafficRoute>();
-            route.Configure(routePoints, loop);
+            route.Configure(routePoints, loop, roadSegmentId);
             return route;
         }
 
@@ -242,6 +243,9 @@ namespace UzbekistanTruckSimulator.EditorTools
                     if (i == j) continue;
                     OsmTrafficRoute candidate = routes[j];
                     if (candidate == null || candidate.Waypoints == null || candidate.Waypoints.Length < 2)
+                        continue;
+
+                    if (source.RoadSegmentId == candidate.RoadSegmentId)
                         continue;
 
                     Vector3 startpoint = candidate.Waypoints[0].position;
