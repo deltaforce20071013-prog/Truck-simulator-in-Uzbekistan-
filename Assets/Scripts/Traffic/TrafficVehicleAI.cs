@@ -33,6 +33,7 @@ namespace UzbekistanTruckSimulator.Traffic
         private float currentSpeed;
         private bool routeFinished;
         private OsmTrafficRoute activeRoute;
+        private OsmTrafficRoute previousRoute;
 
         public float SpeedKph => currentSpeed * 3.6f;
 
@@ -48,6 +49,7 @@ namespace UzbekistanTruckSimulator.Traffic
 
         public void SetRoute(OsmTrafficRoute route)
         {
+            previousRoute = null;
             activeRoute = route;
             if (route == null)
             {
@@ -190,10 +192,29 @@ namespace UzbekistanTruckSimulator.Traffic
                 return false;
 
             OsmTrafficRoute[] choices = activeRoute.NextRoutes;
-            OsmTrafficRoute next = choices[Random.Range(0, choices.Length)];
+            int availableCount = 0;
+            for (int i = 0; i < choices.Length; i++)
+                if (choices[i] != null && choices[i] != previousRoute)
+                    availableCount++;
+
+            bool allowBacktrack = availableCount == 0;
+            int selectedIndex = Random.Range(0, allowBacktrack ? choices.Length : availableCount);
+            OsmTrafficRoute next = null;
+            for (int i = 0; i < choices.Length; i++)
+            {
+                OsmTrafficRoute candidate = choices[i];
+                if (candidate == null || (!allowBacktrack && candidate == previousRoute))
+                    continue;
+                if (selectedIndex-- == 0)
+                {
+                    next = candidate;
+                    break;
+                }
+            }
             if (next == null || next.Waypoints == null || next.Waypoints.Length < 2)
                 return false;
 
+            previousRoute = activeRoute;
             activeRoute = next;
             waypoints = next.Waypoints;
             loopRoute = next.Loop;
