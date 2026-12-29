@@ -106,7 +106,8 @@ namespace UzbekistanTruckSimulator.Traffic
             if (Physics.SphereCast(origin, detectionRadius, transform.forward,
                 out RaycastHit hit, obstacleDistance, obstacleMask, QueryTriggerInteraction.Ignore))
             {
-                if (hit.rigidbody == body || hit.transform.IsChildOf(transform))
+                if (hit.rigidbody == body || hit.transform.IsChildOf(transform) ||
+                    hit.collider.GetComponentInParent<TrafficSignalController>() != null)
                 {
                     hitDistance = obstacleDistance;
                     return false;
