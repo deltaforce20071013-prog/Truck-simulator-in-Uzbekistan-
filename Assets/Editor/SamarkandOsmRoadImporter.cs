@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Xml.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace UzbekistanTruckSimulator.EditorTools
 
         private const string OverpassUrl = "https://overpass-api.de/api/interpreter";
         private UnityWebRequest request;
+        private UnityWebRequestAsyncOperation operation;
         private bool importing;
         private string status = "Ready. Imports mapped public roads in the Samarkand test-area bbox.";
 
@@ -66,22 +68,25 @@ namespace UzbekistanTruckSimulator.EditorTools
             request.SetRequestHeader("Content-Type", "application/x-www-form-urlencoded");
             request.timeout = 120;
 
-            var operation = request.SendWebRequest();
+            operation = request.SendWebRequest();
             importing = true;
             status = "Requesting OpenStreetMap road data...";
-            EditorApplication.update += () => Poll(operation);
+            EditorApplication.update += Poll;
         }
 
-        private void Poll(UnityWebRequestAsyncOperation operation)
+        private void Poll()
         {
             if (operation == null || !operation.isDone) return;
-            EditorApplication.update -= () => Poll(operation);
+            EditorApplication.update -= Poll;
             importing = false;
 
             if (request.result != UnityWebRequest.Result.Success)
             {
                 status = "Download failed: " + request.error + ". Try again later; public map servers may rate-limit requests.";
                 request.Dispose();
+                request = null;
+                operation = null;
+                Repaint();
                 return;
             }
 
@@ -99,6 +104,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             {
                 request.Dispose();
                 request = null;
+                operation = null;
                 Repaint();
             }
         }
