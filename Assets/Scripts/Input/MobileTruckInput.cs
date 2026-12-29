@@ -22,7 +22,7 @@ namespace UzbekistanTruckSimulator.Input
         // Connect UI buttons to these methods. Gear values: R=-1, N=0, forward=1..6.
         public void SelectGear(int gear)
         {
-            if (vehicle != null) vehicle.SetGear(gear);
+            if (vehicle != null) vehicle.TrySetGear(gear);
         }
 
         public void SetClutch(bool pressed)
