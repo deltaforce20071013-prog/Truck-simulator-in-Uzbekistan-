@@ -33,3 +33,6 @@ OpenStreetMap data is © OpenStreetMap contributors and is available under the O
 ## Samarkand map prototype
 The first OpenStreetMap road importer is available at `Assets/Editor/SamarkandOsmRoadImporter.cs`.
 See [Docs/OSM_IMPORT_GUIDE.md](Docs/OSM_IMPORT_GUIDE.md) for setup and import steps. The importer currently builds a 4 x 4 km road-mesh prototype; it does not yet include terrain, buildings, traffic or a playable truck scene.
+
+## Driving prototype progress
+The repository now includes an early diesel drivetrain (R/N/1–6, RPM and torque multiplication), mobile gear/clutch input hooks, and a live speed/RPM/gear dashboard display. These scripts are committed but have not yet been compiled or play-tested in Unity. See `Docs/TECHNICAL_ROADMAP.md` for scope and calibration requirements.
