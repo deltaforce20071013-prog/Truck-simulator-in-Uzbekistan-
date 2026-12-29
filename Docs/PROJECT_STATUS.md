@@ -11,7 +11,7 @@ This repository is being developed in GitHub first. Unity Editor execution and A
 - Trailer payload, articulated fifth-wheel joint, coupling interaction and trailer brake forwarding.
 - Independent mirror camera rig for rear, side, front-down and right-down mirror channels.
 - Waypoint-based AI traffic vehicles, obstacle detection, yellow-light caution, red-light stopping, configurable signal states and automatic individual signal cycling.
-- OSM road importer now creates directional waypoint routes for supported drivable road ways; the traffic spawner can discover these routes and assign them to AI vehicles.
+- OSM road importer now creates directional waypoint routes for supported drivable road ways and connects different OSM way endpoints within 3 metres; AI vehicles can continue onto connected segments. Junction turns are currently random and endpoint-only.
 - Prototype scene builder creates a basic AI traffic-car prefab and a capped route-aware traffic spawner. The car is still blockout geometry, and route continuity at junctions is not implemented.
 - Samarkand OpenStreetMap road importer and test-area configuration.
 - Unity Editor menu tool that generates a primitive driving test scene with a blockout truck, trailer, road, camera and touch HUD.
