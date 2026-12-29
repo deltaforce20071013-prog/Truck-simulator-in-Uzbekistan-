@@ -58,7 +58,7 @@ namespace UzbekistanTruckSimulator.EditorTools
         private static void CreateTruck()
         {
             GameObject truck = new GameObject("PrototypeTruck");
-            truck.transform.position = new Vector3(0f, 1.2f, -15f);
+            truck.transform.position = new Vector3(0f, 0.85f, -15f);
             Rigidbody body = truck.AddComponent<Rigidbody>();
             body.mass = 12000f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -115,7 +115,7 @@ namespace UzbekistanTruckSimulator.EditorTools
                 visuals[i] = visual.transform;
             }
 
-            TruckVehicleController controller = truck.AddComponent<TruckVehicleController>();
+            truck.AddComponent<TruckDrivetrain>();\n            TruckVehicleController controller = truck.AddComponent<TruckVehicleController>();
             SetPrivate(controller, "frontLeft", colliders[0]);
             SetPrivate(controller, "frontRight", colliders[1]);
             SetPrivate(controller, "rearLeft", colliders[2]);
@@ -210,7 +210,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             SetPrivate(hud, "coupling", coupling);
         }
 
-        private static void SetPrivate(Object target, string fieldName, Object value)
+        private static void SetPrivate(Object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName,
                 System.Reflection.BindingFlags.Instance |
