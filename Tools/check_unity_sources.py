@@ -8,10 +8,10 @@ errors = []
 
 def strip_comments_and_strings(source):
     pattern = re.compile(
-        r'//[^\\n]*|/\\*[\\s\\S]*?\\*/|@?"(?:""|\\\\.|[^"\\\\])*"|\\x27(?:\\\\.|[^\\x27\\\\])*\\x27',
+        r'//[^\n]*|/\*[\s\S]*?\*/|@?"(?:""|\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
         re.MULTILINE,
     )
-    return pattern.sub(lambda match: "\\n" * match.group(0).count("\\n"), source)
+    return pattern.sub(lambda match: "\n" * match.group(0).count("\n"), source)
 
 if not FILES:
     errors.append("No C# source files found under Assets/.")
@@ -44,9 +44,9 @@ required_types = {
     "MobileTruckInput",
     "MirrorDisplay",
 }
-all_source = "\\n".join(path.read_text(encoding="utf-8") for path in FILES)
+all_source = "\n".join(path.read_text(encoding="utf-8") for path in FILES)
 for type_name in sorted(required_types):
-    if not re.search(r"\\b(class|struct)\\s+" + re.escape(type_name) + r"\\b", all_source):
+    if not re.search(r"\b(class|struct)\s+" + re.escape(type_name) + r"\b", all_source):
         errors.append(f"Required prototype type not found: {type_name}")
 
 if errors:
