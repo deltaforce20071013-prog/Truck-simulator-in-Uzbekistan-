@@ -35,4 +35,4 @@ Do not treat source files being committed or a GitHub Actions structural check p
 
 - Basic cargo contract prototype: ScriptableObject job definitions, attached-trailer payload assignment, delivery-zone completion, local credit rewards and job events. This is not yet wired to a job-board UI or navigation markers.
 
-- Truck fuel prototype: approximate fuel consumption, engine torque lockout when empty, station trigger access and a mobile REFUEL action paid from the shared local credit balance.
+- Truck fuel prototype: approximate fuel consumption, engine torque lockout when empty, station trigger access and a mobile REFUEL action paid from the shared local credit balance. The prototype scene builder now places a basic fuel pump and station trigger beside the test road.
