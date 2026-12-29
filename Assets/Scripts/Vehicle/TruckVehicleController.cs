@@ -30,6 +30,7 @@ namespace UzbekistanTruckSimulator.Vehicle
         public float Throttle => throttleInput;
         public float EngineRpm => drivetrain == null ? 0f : drivetrain.EngineRpm;
         public int SelectedGear => drivetrain == null ? 0 : drivetrain.SelectedGear;
+        public Rigidbody Body => body;
 
         private void Awake()
         {
@@ -47,7 +48,12 @@ namespace UzbekistanTruckSimulator.Vehicle
             parkingBrake = handbrake;
         }
 
-        public void SetConnectedTrailer(TrailerPhysicsController trailer)\n        {\n            connectedTrailer = trailer;\n        }\n\n        public void SetGear(int gear)
+        public void SetConnectedTrailer(TrailerPhysicsController trailer)
+        {
+            connectedTrailer = trailer;
+        }
+
+        public void SetGear(int gear)
         {
             if (drivetrain != null) drivetrain.SetGear(gear);
         }
@@ -65,28 +71,25 @@ namespace UzbekistanTruckSimulator.Vehicle
             float steer = Mathf.Lerp(frontLeft.steerAngle,
                 steeringInput * maxSteerAngle,
                 steeringResponse * Time.fixedDeltaTime);
-
             frontLeft.steerAngle = steer;
             frontRight.steerAngle = steer;
 
             float averageRearRpm = (rearLeft.rpm + rearRight.rpm) * 0.5f;
             float axleTorque = drivetrain.CalculateAxleTorque(throttleInput, averageRearRpm);
             float wheelTorque = axleTorque * 0.5f;
-
             rearLeft.motorTorque = wheelTorque;
             rearRight.motorTorque = wheelTorque;
 
-            if (connectedTrailer != null) connectedTrailer.SetBrakeInput(brakeInput, parkingBrake);
+            if (connectedTrailer != null)
+                connectedTrailer.SetBrakeInput(brakeInput, parkingBrake);
 
-            float brake = brakeInput * maxBrakeTorque;
-            float totalBrake = parkingBrake ? maxBrakeTorque : brake;
+            float totalBrake = parkingBrake ? maxBrakeTorque : brakeInput * maxBrakeTorque;
             frontLeft.brakeTorque = totalBrake;
             frontRight.brakeTorque = totalBrake;
             rearLeft.brakeTorque = totalBrake;
             rearRight.brakeTorque = totalBrake;
 
-            body.AddForce(-transform.up * downforce * body.velocity.magnitude,
-                ForceMode.Force);
+            body.AddForce(-transform.up * downforce * body.velocity.magnitude, ForceMode.Force);
         }
     }
 }
