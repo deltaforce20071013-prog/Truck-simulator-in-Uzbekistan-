@@ -6,6 +6,7 @@ namespace UzbekistanTruckSimulator.Input
     public sealed class MobileTruckInput : MonoBehaviour
     {
         [SerializeField] private TruckVehicleController vehicle;
+        [SerializeField] private TrailerCouplingController coupling;
 
         private float steering;
         private float throttle;
@@ -28,6 +29,11 @@ namespace UzbekistanTruckSimulator.Input
         {
             clutchPressed = pressed;
             if (vehicle != null) vehicle.SetClutch(clutchPressed);
+        }
+
+        public void ToggleTrailerCoupling()
+        {
+            if (coupling != null) coupling.ToggleCoupling();
         }
 
         private void Update()
