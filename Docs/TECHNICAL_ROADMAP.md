@@ -33,6 +33,14 @@
 - Verify road geometry and routing against current sources.
 - Do not claim complete 1:1 coverage until all regions are imported and checked.
 
+## Implemented prototype systems
+- `TruckDrivetrain.cs`: diesel RPM/torque model, six forward ratios, reverse and neutral, final-drive multiplication, and clutch cut-out.
+- `TruckVehicleController.cs`: applies calculated axle torque to the two driven rear wheels and retains steering/braking/downforce.
+- `MobileTruckInput.cs`: exposes gear selection and clutch methods for touch UI button wiring.
+- `TruckDashboardDisplay.cs`: displays live speed, engine RPM and selected gear through Unity UI Text fields.
+
+These are early simulation components, not a validated real-truck physics model. Gear ratios, engine torque, axle loads, suspension, tire friction and braking still need calibration and testing in Unity on a real Android device.
+
 ## Vehicle simulation requirements
 - Separate engine torque curve, gearbox ratios, differential ratio and wheel radius.
 - Model vehicle mass, axle loads, suspension and tire grip.
