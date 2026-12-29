@@ -142,7 +142,7 @@ namespace UzbekistanTruckSimulator.EditorTools
         private static void CreateTrailer()
         {
             GameObject trailer = new GameObject("PrototypeTrailer");
-            trailer.transform.position = new Vector3(0f, 1.1f, -23f);
+            trailer.transform.position = new Vector3(0f, 0.85f, -23f);
             Rigidbody body = trailer.AddComponent<Rigidbody>();
             body.mass = 7500f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
@@ -156,7 +156,7 @@ namespace UzbekistanTruckSimulator.EditorTools
 
             GameObject hitch = new GameObject("TrailerKingpin");
             hitch.transform.SetParent(trailer.transform, false);
-            hitch.transform.localPosition = new Vector3(0f, 0.4f, 3.4f);
+            hitch.transform.localPosition = new Vector3(0f, 0.65f, 3.4f);
 
             WheelCollider[] wheels = new WheelCollider[2];
             for (int i = 0; i < wheels.Length; i++)
