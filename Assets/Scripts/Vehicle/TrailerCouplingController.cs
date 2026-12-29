@@ -4,7 +4,7 @@ namespace UzbekistanTruckSimulator.Vehicle
     [DisallowMultipleComponent]
     public sealed class TrailerCouplingController : MonoBehaviour
     {
-        [SerializeField] private Rigidbody tractorBody;
+        [SerializeField] private Rigidbody tractorBody;\n        [SerializeField] private TruckVehicleController tractorController;
         [SerializeField] private Transform tractorHitchPoint;
         [SerializeField, Min(0.5f)] private float searchRadius = 2.5f;
         [SerializeField] private LayerMask trailerLayers = ~0;
