@@ -32,3 +32,5 @@ GitHub Actions runs a lightweight structural check on C# source files. It checks
 - Verified 1:1 national road coverage, terrain, buildings, traffic and navigation.
 
 Do not treat source files being committed or a GitHub Actions structural check passing as proof that the game is playable. The current generated-scene tool creates primitive blockout geometry only; it is a development test scene, not the finished simulator.
+
+- Basic cargo contract prototype: ScriptableObject job definitions, attached-trailer payload assignment, delivery-zone completion, local credit rewards and job events. This is not yet wired to a job-board UI or navigation markers.
