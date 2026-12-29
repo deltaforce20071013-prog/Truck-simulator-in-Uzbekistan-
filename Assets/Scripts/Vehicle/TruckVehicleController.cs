@@ -3,6 +3,7 @@ using UnityEngine;
 namespace UzbekistanTruckSimulator.Vehicle
 {
     [RequireComponent(typeof(Rigidbody))]
+    [RequireComponent(typeof(TruckDrivetrain))]
     public sealed class TruckVehicleController : MonoBehaviour
     {
         [Header("Wheel colliders")]
@@ -12,13 +13,13 @@ namespace UzbekistanTruckSimulator.Vehicle
         [SerializeField] private WheelCollider rearRight;
 
         [Header("Vehicle tuning")]
-        [SerializeField, Min(100f)] private float maxMotorTorque = 1800f;
         [SerializeField, Min(100f)] private float maxBrakeTorque = 6000f;
         [SerializeField, Range(5f, 45f)] private float maxSteerAngle = 30f;
         [SerializeField, Min(0.1f)] private float steeringResponse = 12f;
         [SerializeField, Min(0f)] private float downforce = 30f;
 
         private Rigidbody body;
+        private TruckDrivetrain drivetrain;
         private float steeringInput;
         private float throttleInput;
         private float brakeInput;
@@ -26,10 +27,13 @@ namespace UzbekistanTruckSimulator.Vehicle
 
         public float SpeedKph => body == null ? 0f : body.velocity.magnitude * 3.6f;
         public float Throttle => throttleInput;
+        public float EngineRpm => drivetrain == null ? 0f : drivetrain.EngineRpm;
+        public int SelectedGear => drivetrain == null ? 0 : drivetrain.SelectedGear;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            drivetrain = GetComponent<TruckDrivetrain>();
             body.mass = Mathf.Max(body.mass, 8000f);
             body.centerOfMass = new Vector3(0f, -0.65f, 0.1f);
         }
@@ -40,6 +44,16 @@ namespace UzbekistanTruckSimulator.Vehicle
             throttleInput = Mathf.Clamp01(throttle);
             brakeInput = Mathf.Clamp01(brake);
             parkingBrake = handbrake;
+        }
+
+        public void SetGear(int gear)
+        {
+            if (drivetrain != null) drivetrain.SetGear(gear);
+        }
+
+        public void SetClutch(bool pressed)
+        {
+            if (drivetrain != null) drivetrain.SetClutch(pressed);
         }
 
         private void FixedUpdate()
@@ -54,12 +68,14 @@ namespace UzbekistanTruckSimulator.Vehicle
             frontLeft.steerAngle = steer;
             frontRight.steerAngle = steer;
 
-            float motor = throttleInput * maxMotorTorque;
+            float averageRearRpm = (rearLeft.rpm + rearRight.rpm) * 0.5f;
+            float axleTorque = drivetrain.CalculateAxleTorque(throttleInput, averageRearRpm);
+            float wheelTorque = axleTorque * 0.5f;
+
+            rearLeft.motorTorque = wheelTorque;
+            rearRight.motorTorque = wheelTorque;
+
             float brake = brakeInput * maxBrakeTorque;
-
-            rearLeft.motorTorque = motor;
-            rearRight.motorTorque = motor;
-
             float totalBrake = parkingBrake ? maxBrakeTorque : brake;
             frontLeft.brakeTorque = totalBrake;
             frontRight.brakeTorque = totalBrake;
