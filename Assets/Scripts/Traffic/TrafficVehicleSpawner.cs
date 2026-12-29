@@ -1,0 +1,57 @@
+using UnityEngine;
+
+namespace UzbekistanTruckSimulator.Traffic
+{
+    /// <summary>Spawns a capped number of AI traffic vehicles at route starts.</summary>
+    public sealed class TrafficVehicleSpawner : MonoBehaviour
+    {
+        [SerializeField] private TrafficVehicleAI vehiclePrefab;
+        [SerializeField] private Transform[] spawnPoints;
+        [SerializeField, Min(1)] private int maximumVehicles = 12;
+        [SerializeField, Min(0.5f)] private float spawnIntervalSeconds = 5f;
+        [SerializeField, Min(1f)] private float clearRadius = 12f;
+        [SerializeField] private LayerMask vehicleMask = ~0;
+        [SerializeField] private bool spawnOnStart = true;
+
+        private float nextSpawnTime;
+        private int nextSpawnPoint;
+
+        private void Start()
+        {
+            nextSpawnTime = Time.time + (spawnOnStart ? 0f : spawnIntervalSeconds);
+        }
+
+        private void Update()
+        {
+            if (vehiclePrefab == null || spawnPoints == null || spawnPoints.Length == 0)
+                return;
+            if (Time.time < nextSpawnTime) return;
+
+            nextSpawnTime = Time.time + spawnIntervalSeconds;
+            if (FindObjectsOfType<TrafficVehicleAI>().Length >= maximumVehicles) return;
+
+            for (int attempt = 0; attempt < spawnPoints.Length; attempt++)
+            {
+                Transform point = spawnPoints[nextSpawnPoint % spawnPoints.Length];
+                nextSpawnPoint++;
+                if (point == null) continue;
+
+                Collider[] nearby = Physics.OverlapSphere(
+                    point.position, clearRadius, vehicleMask, QueryTriggerInteraction.Ignore);
+                bool blocked = false;
+                for (int i = 0; i < nearby.Length; i++)
+                {
+                    if (nearby[i].GetComponentInParent<TrafficVehicleAI>() != null)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+
+                if (blocked) continue;
+                Instantiate(vehiclePrefab, point.position, point.rotation);
+                break;
+            }
+        }
+    }
+}
