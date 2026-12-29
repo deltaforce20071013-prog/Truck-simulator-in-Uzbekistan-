@@ -86,8 +86,15 @@ namespace UzbekistanTruckSimulator.Traffic
                 desiredSpeed = Mathf.Min(desiredSpeed, obstacleSpeed);
             }
 
-            if (DetectRedSignal(out float signalRange) && signalRange < signalStopDistance)
-                desiredSpeed = 0f;
+            if (DetectSignal(out TrafficSignalController.SignalState signalState, out float signalRange) &&
+                signalRange < signalStopDistance)
+            {
+                if (signalState == TrafficSignalController.SignalState.Red)
+                    desiredSpeed = 0f;
+                else if (signalState == TrafficSignalController.SignalState.Yellow)
+                    desiredSpeed = Mathf.Min(desiredSpeed,
+                        12f / 3.6f);
+            }
 
             ApplySpeed(desiredSpeed);
             Vector3 forwardVelocity = transform.forward * currentSpeed;
@@ -121,7 +128,7 @@ namespace UzbekistanTruckSimulator.Traffic
             return false;
         }
 
-        private bool DetectRedSignal(out float hitDistance)
+        private bool DetectSignal(out TrafficSignalController.SignalState state, out float hitDistance)
         {
             Vector3 origin = transform.position + Vector3.up * 0.8f;
             if (Physics.SphereCast(origin, detectionRadius, transform.forward,
@@ -130,11 +137,13 @@ namespace UzbekistanTruckSimulator.Traffic
                 TrafficSignalController signal = hit.collider.GetComponentInParent<TrafficSignalController>();
                 if (signal != null)
                 {
+                    state = signal.State;
                     hitDistance = hit.distance;
-                    return signal.MustStop;
+                    return true;
                 }
             }
 
+            state = TrafficSignalController.SignalState.Green;
             hitDistance = signalStopDistance;
             return false;
         }
