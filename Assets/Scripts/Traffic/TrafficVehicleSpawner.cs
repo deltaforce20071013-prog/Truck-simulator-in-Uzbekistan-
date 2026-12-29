@@ -20,6 +20,8 @@ namespace UzbekistanTruckSimulator.Traffic
 
         private void Start()
         {
+            if ((importedRoutes == null || importedRoutes.Length == 0) && preferImportedRoutes)
+                importedRoutes = FindObjectsOfType<OsmTrafficRoute>();
             nextSpawnTime = Time.time + (spawnOnStart ? 0f : spawnIntervalSeconds);
         }
 
