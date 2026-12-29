@@ -7,6 +7,7 @@ using UzbekistanTruckSimulator.Input;
 using UzbekistanTruckSimulator.UI;
 using UzbekistanTruckSimulator.Vehicle;
 using UzbekistanTruckSimulator.Traffic;
+using UzbekistanTruckSimulator.World;
 
 namespace UzbekistanTruckSimulator.EditorTools
 {
@@ -17,6 +18,7 @@ namespace UzbekistanTruckSimulator.EditorTools
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateRoad();
+            CreateFuelStation();
             CreateTruck();
             CreateTrailer();
             CreateLighting();
@@ -55,6 +57,25 @@ namespace UzbekistanTruckSimulator.EditorTools
                 Object.DestroyImmediate(mark.GetComponent<Collider>());
                 SetColor(mark, new Color(0.92f, 0.88f, 0.62f));
             }
+        }
+
+        private static void CreateFuelStation()
+        {
+            GameObject station = new GameObject("PrototypeFuelStation");
+            station.transform.position = new Vector3(14f, 1.5f, -15f);
+
+            BoxCollider area = station.AddComponent<BoxCollider>();
+            area.isTrigger = true;
+            area.size = new Vector3(10f, 3f, 10f);
+            station.AddComponent<FuelStationTrigger>();
+
+            GameObject pump = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pump.name = "FuelPumpBlockout";
+            pump.transform.SetParent(station.transform, false);
+            pump.transform.localPosition = new Vector3(0f, -0.65f, 0f);
+            pump.transform.localScale = new Vector3(1.2f, 1.7f, 1.2f);
+            Object.DestroyImmediate(pump.GetComponent<Collider>());
+            SetColor(pump, new Color(0.85f, 0.72f, 0.12f));
         }
 
         private static void CreateTruck()
@@ -118,6 +139,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             }
 
             truck.AddComponent<TruckDrivetrain>();
+            truck.AddComponent<TruckFuelSystem>();
             TruckVehicleController controller = truck.AddComponent<TruckVehicleController>();
             SetPrivate(controller, "frontLeft", colliders[0]);
             SetPrivate(controller, "frontRight", colliders[1]);
@@ -210,6 +232,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             TrailerCouplingController coupling = truck.GetComponent<TrailerCouplingController>();
             SetPrivate(hud, "input", input);
             SetPrivate(hud, "coupling", coupling);
+            SetPrivate(hud, "fuelSystem", truck.GetComponent<TruckFuelSystem>());
         }
 
         private static void CreateTrafficSpawner()
