@@ -10,7 +10,7 @@ namespace UzbekistanTruckSimulator.UI
         [SerializeField] private Transform target;
         [SerializeField] private float distance = 9f;
         [SerializeField] private float height = 3.2f;
-        [SerializeField] private Vector3 cockpitOffset = new Vector3(0f, 2.35f, 1.85f);
+        [SerializeField] private Vector3 cockpitOffset = new Vector3(0f, 1.72f, 1.85f);
         [SerializeField] private float lookSensitivity = 0.18f;
         [SerializeField] private float pitchMin = -35f;
         [SerializeField] private float pitchMax = 75f;
@@ -27,7 +27,7 @@ namespace UzbekistanTruckSimulator.UI
         private void Start()
         {
             if (target == null) return;
-            yaw = target.eulerAngles.y;
+            yaw = 0f;
         }
 
         private void Update()
@@ -58,7 +58,7 @@ namespace UzbekistanTruckSimulator.UI
         {
             if (target == null) return;
 
-            Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
+            Quaternion orbit = target.rotation * Quaternion.Euler(pitch, yaw, 0f);
             if (firstPerson)
             {
                 Vector3 cockpitPosition = target.TransformPoint(cockpitOffset);
