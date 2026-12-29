@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using UzbekistanTruckSimulator.Input;
 using UzbekistanTruckSimulator.UI;
 using UzbekistanTruckSimulator.Vehicle;
+using UzbekistanTruckSimulator.Traffic;
 
 namespace UzbekistanTruckSimulator.EditorTools
 {
@@ -21,6 +22,7 @@ namespace UzbekistanTruckSimulator.EditorTools
             CreateLighting();
             CreateCamera();
             CreateHud();
+            CreateTrafficSpawner();
 
             const string folder = "Assets/Scenes";
             if (!AssetDatabase.IsValidFolder(folder))
@@ -210,6 +212,42 @@ namespace UzbekistanTruckSimulator.EditorTools
             SetPrivate(hud, "coupling", coupling);
         }
 
+        private static void CreateTrafficSpawner()
+        {
+            const string prefabFolder = "Assets/Prefabs";
+            if (!AssetDatabase.IsValidFolder(prefabFolder))
+                AssetDatabase.CreateFolder("Assets", "Prefabs");
+
+            GameObject car = new GameObject("AI_Traffic_Car");
+            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "TrafficCarBody";
+            body.transform.SetParent(car.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            body.transform.localScale = new Vector3(1.8f, 1.3f, 4f);
+            SetColor(body, new Color(0.72f, 0.18f, 0.12f));
+            GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cabin.name = "TrafficCarCabin";
+            cabin.transform.SetParent(car.transform, false);
+            cabin.transform.localPosition = new Vector3(0f, 1.45f, -0.25f);
+            cabin.transform.localScale = new Vector3(1.55f, 0.85f, 1.8f);
+            SetColor(cabin, new Color(0.22f, 0.30f, 0.36f));
+            Rigidbody carBody = car.AddComponent<Rigidbody>();
+            carBody.mass = 1400f;
+            carBody.interpolation = RigidbodyInterpolation.Interpolate;
+            car.AddComponent<TrafficVehicleAI>();
+            string prefabPath = prefabFolder + "/AI_Traffic_Car.prefab";
+            PrefabUtility.SaveAsPrefabAsset(car, prefabPath);
+            Object.DestroyImmediate(car);
+
+            GameObject manager = new GameObject("AI_Traffic_Manager");
+            TrafficVehicleSpawner spawner = manager.AddComponent<TrafficVehicleSpawner>();
+            var serialized = new SerializedObject(spawner);
+            serialized.FindProperty("vehiclePrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<TrafficVehicleAI>(prefabPath);
+            serialized.FindProperty("maximumVehicles").intValue = 8;
+            serialized.FindProperty("spawnIntervalSeconds").floatValue = 4f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
         private static void SetPrivate(Object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName,
